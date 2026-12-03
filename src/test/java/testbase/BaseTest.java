@@ -13,6 +13,10 @@ public class BaseTest {
     // Driver compartido con las clases hijas (protected).
     protected WebDriver driver;
 
+    public WebDriver getDriver(){
+        return driver;
+    }
+
     // Se ejecuta ANTES de cada método Test.
     // Abre el navegador configurado, lo maximiza y navega a la URL base.
     @BeforeMethod
