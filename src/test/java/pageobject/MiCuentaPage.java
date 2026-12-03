@@ -5,7 +5,7 @@ import org.openqa.selenium.WebDriver;
 
 public class MiCuentaPage extends BasePage{
 
-    private final By botonDatos = By.xpath("//ul[contains(@class,'[scrollbar-width:none] [&::-webkit-scrollbar]:hidden')]//a[contains(@class,'')][normalize-space()='Datos']");
+    private final By botonDatos = By.cssSelector("nav a[href$='/mi-cuenta/edit-account/']");
 
     public MiCuentaPage(WebDriver driver) {
         super(driver);
@@ -15,5 +15,9 @@ public class MiCuentaPage extends BasePage{
         hacerClic(botonDatos);
     }
 
+    // El enlace Datos de la cuenta solo aparece cuando hay una sesion iniciada.
+    public boolean estaSesionIniciada(){
+        return esperarElementoVisible(botonDatos).isDisplayed();
+    }
 
 }

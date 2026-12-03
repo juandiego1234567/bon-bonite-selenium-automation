@@ -1,8 +1,10 @@
 package listeners;
 
+import org.apache.commons.io.FileUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
-import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.testng.IConfigurationListener;
 import org.testng.ITestContext;
@@ -11,32 +13,32 @@ import org.testng.ITestResult;
 import org.testng.Reporter;
 import testbase.BaseTest;
 
+import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.UUID;
 
 // TestNG llama a estos metodos automaticamente cuando las pruebas inician, terminan o fallan.
-// Reporter muestra los mensajes en la consola y los guarda en el reporte de TestNG.
+// Reporter guarda los mensajes en TestNG y Log4j los muestra en consola y archivo.
 public class TestListener implements ITestListener, IConfigurationListener {
+
+    private static final Logger logger = LogManager.getLogger(TestListener.class);
 
     // Registra el inicio del grupo de pruebas definido en TestNG.
     @Override
     public void onStart(ITestContext contexto) {
-        Reporter.log("[INICIO DE EJECUCION] " + contexto.getName(), true);
+        registrarInfo("[INICIO DE EJECUCION] " + contexto.getName());
     }
 
     // Muestra el nombre del test que esta por ejecutarse.
     @Override
     public void onTestStart(ITestResult resultado) {
-        Reporter.log("[INICIO] " + resultado.getName(), true);
+        registrarInfo("[INICIO] " + resultado.getName());
     }
 
     // Informa que el test termino correctamente.
     @Override
     public void onTestSuccess(ITestResult resultado) {
-        Reporter.log("[APROBADA] " + resultado.getName(), true);
+        registrarInfo("[APROBADA] " + resultado.getName());
     }
 
     // Si falla un test, registra el error e intenta guardar una captura.
@@ -54,7 +56,7 @@ public class TestListener implements ITestListener, IConfigurationListener {
     // Informa que TestNG marco el test como omitido, no como aprobado o fallido.
     @Override
     public void onTestSkipped(ITestResult resultado) {
-        Reporter.log("[OMITIDA] " + resultado.getName(), true);
+        registrarInfo("[OMITIDA] " + resultado.getName());
     }
 
     // Al finalizar el grupo de pruebas, muestra el total de aprobadas, fallidas y omitidas.
@@ -64,62 +66,49 @@ public class TestListener implements ITestListener, IConfigurationListener {
         int pruebasFallidas = contexto.getFailedTests().size();
         int pruebasOmitidas = contexto.getSkippedTests().size();
 
-        Reporter.log("[FIN DE EJECUCION] Aprobadas: " + pruebasAprobadas
-                + " | Fallidas: " + pruebasFallidas
-                + " | Omitidas: " + pruebasOmitidas, true);
+        registrarInfo("[FIN DE EJECUCION] Aprobadas: " + pruebasAprobadas  + " | Fallidas: " + pruebasFallidas  + " | Omitidas: " + pruebasOmitidas);
+    }
+
+    // Guarda el mensaje en TestNG y lo registra con nivel INFO en Log4j, sin duplicarlo en consola.
+    private void registrarInfo(String mensaje) {
+        Reporter.log(mensaje);
+        logger.info(mensaje);
     }
 
     // Los eventos de fallo llaman a este metodo para mostrar el error y solicitar la captura.
     private void registrarFallo(ITestResult resultado, String tipoFallo) {
-        Reporter.log("[" + tipoFallo + "] " + resultado.getName(), true);
+        String mensaje = "[" + tipoFallo + "] " + resultado.getName();
+        Reporter.log(mensaje);
 
         Throwable errorDelTest = resultado.getThrowable();
+        logger.error(mensaje, errorDelTest);
         if (errorDelTest != null) {
-            Reporter.log("[ERROR] " + errorDelTest, true);
+            Reporter.log("[ERROR] " + errorDelTest);
         }
 
         guardarCaptura(resultado);
     }
 
-    /**
-     * Usa el navegador del test para guardar un PNG del fallo antes de que se cierre.
-     * @param resultado informacion del test que TestNG entrego al listener
-     */
+    // Usa el navegador del test para guardar un PNG del fallo antes de que se cierre.
     private void guardarCaptura(ITestResult resultado) {
-        Object instanciaDelTest = resultado.getInstance();
-        if (!(instanciaDelTest instanceof BaseTest pruebaBase)) {
-            Reporter.log("[CAPTURA NO DISPONIBLE] La prueba no hereda de BaseTest.", true);
-            return;
-        }
-
-        WebDriver driver = pruebaBase.getDriver();
-        if (!(driver instanceof TakesScreenshot capturador)) {
-            Reporter.log("[CAPTURA NO DISPONIBLE] No hay un navegador activo que permita capturas.", true);
+        if (!(resultado.getInstance() instanceof BaseTest pruebaBase)
+                || !(pruebaBase.getDriver() instanceof TakesScreenshot capturador)) {
+            String mensaje = "[CAPTURA NO DISPONIBLE] No hay un navegador que permita capturas.";
+            Reporter.log(mensaje);
+            logger.warn(mensaje);
             return;
         }
 
         try {
-            byte[] imagenPng = capturador.getScreenshotAs(OutputType.BYTES);
+            File imagen = capturador.getScreenshotAs(OutputType.FILE);
+            File rutaCaptura = new File("screenshots", "captura_" + UUID.randomUUID() + ".png");
+            FileUtils.copyFile(imagen, rutaCaptura);
 
-            Path carpetaCapturas = Path.of("screenshots").toAbsolutePath();
-            Files.createDirectories(carpetaCapturas);
-
-            String nombreClase = pruebaBase.getClass().getSimpleName();
-            String nombreTest = resultado.getName();
-            String nombreBase = nombreClase + "_" + nombreTest;
-            // Evita caracteres invalidos en Windows y nombres repetidos entre ejecuciones.
-            String nombreSeguro = nombreBase.replaceAll("[^a-zA-Z0-9_-]", "_");
-            String identificadorUnico = UUID.randomUUID().toString();
-            String nombreArchivo = nombreSeguro + "_" + identificadorUnico + ".png";
-
-            Path rutaCaptura = carpetaCapturas.resolve(nombreArchivo);
-            Files.write(rutaCaptura, imagenPng, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-
-            resultado.setAttribute("captura", rutaCaptura.toString());
-            Reporter.log("[CAPTURA GUARDADA] " + rutaCaptura, true);
+            resultado.setAttribute("captura", rutaCaptura.getAbsolutePath());
+            registrarInfo("[CAPTURA GUARDADA] " + rutaCaptura.getAbsolutePath());
         } catch (IOException | WebDriverException errorCaptura) {
-            Reporter.log("[ERROR DE CAPTURA] " + resultado.getName() + ": " + errorCaptura, true);
-            errorCaptura.printStackTrace(System.err);
+            Reporter.log("[ERROR DE CAPTURA] " + resultado.getName() + ": " + errorCaptura);
+            logger.error("[ERROR DE CAPTURA] " + resultado.getName(), errorCaptura);
         }
     }
 }
