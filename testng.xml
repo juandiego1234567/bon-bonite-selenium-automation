@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="OpenCartAutomationTesting">
+    <listeners>
+        <listener class-name="listeners.TestListener"/>
+    </listeners>
+
+    <test name="Pruebas funcionales">
+        <classes>
+            <class name="testcase.CompraProductoTest"/>
+            <class name="testcase.DatosPersonalesTest"/>
+            <class name="testcase.RegisterTest"/>
+        </classes>
+    </test>
+</suite>
