@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 public class CheckoutPage extends BasePage{
 
     private final By botonContinuar = By.xpath("//button[normalize-space(.)='Continuar']");
+    private final By formularioFacturacion = By.id("customer_details");
 
     public CheckoutPage(WebDriver driver) {
         super(driver);
@@ -13,6 +14,10 @@ public class CheckoutPage extends BasePage{
 
     public void continuarCompra(){
         hacerClic(botonContinuar);
+    }
+
+    public boolean estaFormularioVisible() {
+        return esperarElementoVisible(formularioFacturacion).isDisplayed();
     }
 
 }

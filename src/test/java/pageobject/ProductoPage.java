@@ -16,7 +16,8 @@ public class ProductoPage extends BasePage{
     }
 
     public void seleccionarTalla(String talla) {
-        By botonTalla = By.xpath("//*[normalize-space(.)='" + talla + "' and not(*)]");
+        By botonTalla = By.cssSelector("form.cart button[data-attribute_name='attribute_pa_talla']"
+                + "[data-value='" + talla + "']");
         hacerScrollHastaElemento(botonTalla);
         hacerClic(botonTalla);
     }

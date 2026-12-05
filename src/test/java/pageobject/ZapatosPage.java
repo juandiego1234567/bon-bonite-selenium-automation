@@ -9,8 +9,8 @@ public class ZapatosPage extends BasePage{
         super(driver);
     }
 
-    public void seleccionarZapatoPorPosicion(int posicion){
-        By zapatoSeleccionado = By.cssSelector("div.group:nth-child(" + posicion + ") a[href*='/producto/']");
+    public void seleccionarZapato(String identificador) {
+        By zapatoSeleccionado = By.cssSelector("a[href$='/producto/" + identificador + "/']");
         hacerScrollHastaElemento(zapatoSeleccionado);
         hacerClic(zapatoSeleccionado);
     }

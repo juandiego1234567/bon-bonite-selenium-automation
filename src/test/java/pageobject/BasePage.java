@@ -64,11 +64,17 @@ public class BasePage {
     }
 
     // Espera el checkbox y lo marca solo si todavía no está seleccionado.
-    public void marcarCheckbox(By locator){
-        WebElement element = esperarElementoClickeable(locator);
-
-        if (!element.isSelected()){
-            element.click();
+    public void marcarCheckbox(By locator) {
+        try {
+            WebElement checkbox = esperarElementoClickeable(locator);
+            if (!checkbox.isSelected()) {
+                checkbox.click();
+            }
+        } catch (StaleElementReferenceException e) {
+            WebElement checkbox = esperarElementoClickeable(locator);
+            if (!checkbox.isSelected()) {
+                checkbox.click();
+            }
         }
     }
 

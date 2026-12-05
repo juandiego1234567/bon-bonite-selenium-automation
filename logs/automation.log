@@ -58,3 +58,32 @@ Session ID: 3425510ad265894947fa1f20c6fdf3b4
 18:04:57.578 [main] INFO  listeners.TestListener.registrarInfo(TestListener.java:75)oggger - [FIN DE EJECUCION] Aprobadas: 2 | Fallidas: 1 | Omitidas: 0
 18:43:00.420 [main] INFO  testcase.RegisterTest - Abriendo el navegador 'chrome'.
 18:43:21.616 [main] INFO  testcase.RegisterTest - Cerrando el navegador.
+23:41:07.129 [main] INFO  testcase.DatosPersonalesTest - Abriendo el navegador 'chrome'.
+23:42:04.667 [main] INFO  testcase.DatosPersonalesTest - Cerrando el navegador.
+09:08:48.701 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:09:32.303 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+09:37:26.281 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:38:13.969 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+09:38:43.552 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:39:15.130 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+09:40:03.171 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:40:38.257 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+09:46:37.961 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:47:26.632 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+09:50:25.362 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+09:51:03.133 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+10:07:06.209 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+10:07:49.984 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:05:05.260 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:05:40.366 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:06:59.005 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:07:41.612 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:10:17.809 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:10:49.205 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:32:09.457 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:33:02.315 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:51:47.769 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:52:20.366 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:53:00.763 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:55:12.725 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:55:47.151 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.

@@ -3,7 +3,11 @@ package testcase;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
-import pageobject.*;
+import pageobject.DatosPersonalesPage;
+import pageobject.HomePage;
+import pageobject.LoginPage;
+import pageobject.MenuPage;
+import pageobject.MiCuentaPage;
 import testbase.BaseTest;
 import utils.ConfigReades;
 
@@ -20,11 +24,12 @@ public class DatosPersonalesTest extends BaseTest {
     private String contrasenaActual;
     private String contrasenaNueva;
 
-    // Pasa a true solo cuando el test llegó a cambiar la contraseña
+    // Permite restaurar la contraseña aunque falle la validación del nuevo acceso.
     private boolean contrasenaCambiada = false;
 
-    @Test
-    public void actualizarContrasenaExitosamente(){
+    @Test(groups = {"E2E"}, description = "Cambio de contraseña y acceso con la nueva credencial")
+    public void actualizarContrasenaExitosamente() {
+        contrasenaCambiada = false;
         homePage = new HomePage(driver);
         menuPage = new MenuPage(driver);
         loginPage = new LoginPage(driver);
@@ -35,39 +40,42 @@ public class DatosPersonalesTest extends BaseTest {
         contrasenaActual = ConfigReades.get("password.registrada");
         contrasenaNueva = ConfigReades.get("password.actualizada");
 
-        // PASO 1: iniciar sesión con la contraseña actual
         homePage.cerrarCookie();
         menuPage.irAMiCuenta();
         loginPage.iniciarSesion(cedula, contrasenaActual);
 
-        // PASO 2 y 3: ir a Datos y cambiar la contraseña
         miCuentaPage.irADatos();
         datosPersonalesPage.cambiarContrasena(contrasenaActual, contrasenaNueva);
-
-        // PASO 4: el sitio redirige al login; entrar con la contraseña nueva y validar
-        loginPage.iniciarSesion(cedula, contrasenaNueva);
-        Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),"No se pudo iniciar sesión con la contraseña nueva");
         contrasenaCambiada = true;
+
+        // El cambio redirige al login; se comprueba el acceso con la contraseña nueva.
+        loginPage.iniciarSesion(cedula, contrasenaNueva);
+        Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
+                "No se llegó a la URL de pedidos con la contraseña nueva");
+        Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
+                "No se confirmó una sesión iniciada con la contraseña nueva");
     }
 
     @AfterMethod(alwaysRun = true)
     public void restaurarContrasena() {
-        if (contrasenaCambiada) {
-            try {
-                // Parte siempre desde cero: borra la sesión que pudo quedar abierta
-                driver.manage().deleteAllCookies();
-                driver.get(ConfigReades.get("url.base"));
-
-                // Entra con la contraseña nueva y vuelve a poner la original
-                homePage.cerrarCookie();
-                menuPage.irAMiCuenta();
-                loginPage.iniciarSesion(cedula, contrasenaNueva);
-                miCuentaPage.irADatos();
-                datosPersonalesPage.cambiarContrasena(contrasenaNueva, contrasenaActual);
-            } catch (Exception e) {
-                System.out.println("No se pudo restaurar la contraseña: " + e.getMessage());
-            }
+        if (!contrasenaCambiada) {
+            return;
         }
-    }
 
+        // Descarta la sesión anterior para restaurar desde un acceso nuevo.
+        driver.manage().deleteAllCookies();
+        driver.get(ConfigReades.get("url.base"));
+        homePage.cerrarCookie();
+        menuPage.irAMiCuenta();
+        loginPage.iniciarSesion(cedula, contrasenaNueva);
+        miCuentaPage.irADatos();
+        datosPersonalesPage.cambiarContrasena(contrasenaNueva, contrasenaActual);
+
+        loginPage.iniciarSesion(cedula, contrasenaActual);
+        Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
+                "No se llegó a la URL de pedidos al restaurar la contraseña original");
+        Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
+                "No se confirmó el acceso con la contraseña original tras restaurarla");
+        contrasenaCambiada = false;
+    }
 }
