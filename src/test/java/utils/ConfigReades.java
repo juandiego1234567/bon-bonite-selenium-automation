@@ -33,10 +33,17 @@ public class ConfigReades {
 
     // Recibe el nombre de una propiedad y devuelve su valor como texto.
     public static String get(String nombreDeLaPropiedad){
-        String valor = propiedades.getProperty(nombreDeLaPropiedad);
+        // Primero usa el valor enviado por consola con -D.
+        String valor = System.getProperty(nombreDeLaPropiedad);
+
+        // Si no se envio por consola, usa el valor del archivo.
+        if (valor == null){
+            valor = propiedades.getProperty(nombreDeLaPropiedad);
+        }
 
         if (valor == null){
-            throw new IllegalArgumentException("No existe la propiedad '" + nombreDeLaPropiedad + "' en config.properties");
+            throw new IllegalArgumentException("No existe la propiedad '" + nombreDeLaPropiedad
+                    + "' en los parametros de consola ni en config.properties");
         }
 
         return valor.trim();

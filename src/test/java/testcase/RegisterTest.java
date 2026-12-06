@@ -1,5 +1,6 @@
 package testcase;
 
+import io.qameta.allure.Allure;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 import pageobject.HomePage;
@@ -32,15 +33,22 @@ public class RegisterTest extends BaseTest {
         String correo = DataGenerator.generarCorreo();
         String contrasena = DataGenerator.generarContrasena();
 
-        homePage.cerrarCookie();
-        menuPage.irAMiCuenta();
-        loginPage.irACrearCuenta();
-        registerPage.registrarUsuario(cedula, nombres, apellidos, correo, contrasena);
+        Allure.step("Abrir el formulario de registro", () -> {
+            homePage.cerrarCookie();
+            menuPage.irAMiCuenta();
+            loginPage.irACrearCuenta();
+        });
 
-        String urlEsperada = ConfigReades.get("url.pedidos");
-        Assert.assertTrue(registerPage.esperarUrl(urlEsperada),
-                "Después de registrarse no se llegó a la URL de pedidos");
-        Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
-                "Después del registro no se confirmó una sesión iniciada");
+        Allure.step("Registrar el usuario con los datos generados", () -> {
+            registerPage.registrarUsuario(cedula, nombres, apellidos, correo, contrasena);
+        });
+
+        Allure.step("Comprobar la URL y la sesión iniciada", () -> {
+            String urlEsperada = ConfigReades.get("url.pedidos");
+            Assert.assertTrue(registerPage.esperarUrl(urlEsperada),
+                    "Después de registrarse no se llegó a la URL de pedidos");
+            Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
+                    "Después del registro no se confirmó una sesión iniciada");
+        });
     }
 }

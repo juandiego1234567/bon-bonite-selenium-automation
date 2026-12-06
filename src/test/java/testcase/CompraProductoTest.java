@@ -1,5 +1,6 @@
 package testcase;
 
+import io.qameta.allure.Allure;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
@@ -43,28 +44,35 @@ public class CompraProductoTest extends BaseTest {
         nombreProducto = ConfigReades.get("producto.nombre");
         talla = ConfigReades.get("producto.talla");
 
-        homePage.cerrarCookie();
-        menuPage.irAMiCuenta();
-        loginPage.iniciarSesion(cedula, contrasenaActual);
-        menuPage.irACategoriaZapatos();
-        zapatosPage.seleccionarZapato(identificadorProducto);
-        productoPage.seleccionarTalla(talla);
-        productoPage.agregarAlCarrito();
-        menuPage.irAlCarrito();
+        Allure.step("Iniciar sesión", () -> {
+            homePage.cerrarCookie();
+            menuPage.irAMiCuenta();
+            loginPage.iniciarSesion(cedula, contrasenaActual);
+        });
 
-        Assert.assertEquals(carritoPage.obtenerNombreProducto(),
-                nombreProducto + " - " + talla,
-                "El producto o la talla del carrito no coinciden");
-        Assert.assertEquals(carritoPage.obtenerCantidadProducto(), "1",
-                "El carrito debe contener una unidad del producto");
+        Allure.step("Seleccionar producto y talla y añadir al carrito", () -> {
+            menuPage.irACategoriaZapatos();
+            zapatosPage.seleccionarZapato(identificadorProducto);
+            productoPage.seleccionarTalla(talla);
+            productoPage.agregarAlCarrito();
+        });
 
-        carritoPage.irACheckout();
-        checkoutPage.continuarCompra();
+        Allure.step("Validar producto, talla y cantidad en el carrito", () -> {
+            menuPage.irAlCarrito();
+            Assert.assertEquals(carritoPage.obtenerNombreProducto(),
+                    nombreProducto + " - " + talla,
+                    "El producto o la talla del carrito no coinciden");
+            Assert.assertEquals(carritoPage.obtenerCantidadProducto(), "1",
+                    "El carrito debe contener una unidad del producto");
+        });
 
-        Assert.assertTrue(checkoutPage.estaFormularioVisible(),
-                "No se muestra el formulario de facturación del checkout");
+        Allure.step("Llegar al checkout y comprobar el formulario", () -> {
+            carritoPage.irACheckout();
+            checkoutPage.continuarCompra();
+            Assert.assertTrue(checkoutPage.estaFormularioVisible(),
+                    "No se muestra el formulario de facturación del checkout");
+        });
     }
-
 
     // Se ejecuta incluso si falla la prueba, para evitar que queden productos en futuras ejecuciones.
     // Retira el producto configurado y comprueba que el carrito quede vacío usando la misma sesión.
@@ -77,9 +85,11 @@ public class CompraProductoTest extends BaseTest {
 
         String mensajeEsperado = ConfigReades.get("carrito.mensaje.vacio");
 
-        menuPage.irAlCarrito();
-        carritoPage.eliminarProducto(nombreProducto + " - " + talla);
-        Assert.assertEquals(carritoPage.obtenerMensajeCarritoVacio(), mensajeEsperado,
-                "El carrito no quedó vacío después de eliminar el producto");
+        Allure.step("Limpiar el carrito y comprobar que quedó vacío", () -> {
+            menuPage.irAlCarrito();
+            carritoPage.eliminarProducto(nombreProducto + " - " + talla);
+            Assert.assertEquals(carritoPage.obtenerMensajeCarritoVacio(), mensajeEsperado,
+                    "El carrito no quedó vacío después de eliminar el producto");
+        });
     }
 }

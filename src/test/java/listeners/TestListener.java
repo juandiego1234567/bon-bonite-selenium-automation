@@ -1,5 +1,7 @@
 package listeners;
 
+import io.qameta.allure.Allure;
+import io.qameta.allure.AttachmentOptions;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -14,7 +16,9 @@ import org.testng.Reporter;
 import testbase.BaseTest;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.UUID;
 
 // TestNG llama a estos metodos automaticamente cuando las pruebas inician, terminan o fallan.
@@ -89,7 +93,8 @@ public class TestListener implements ITestListener, IConfigurationListener {
         guardarCaptura(resultado);
     }
 
-    // Usa el navegador del test para guardar un PNG del fallo antes de que se cierre.
+
+    // Guarda un PNG del fallo y lo adjunta a Allure antes de cerrar el navegador.
     private void guardarCaptura(ITestResult resultado) {
         if (!(resultado.getInstance() instanceof BaseTest pruebaBase)
                 || !(pruebaBase.getDriver() instanceof TakesScreenshot capturador)) {
@@ -106,6 +111,10 @@ public class TestListener implements ITestListener, IConfigurationListener {
 
             resultado.setAttribute("captura", rutaCaptura.getAbsolutePath());
             registrarInfo("[CAPTURA GUARDADA] " + rutaCaptura.getAbsolutePath());
+            try (InputStream captura = new FileInputStream(rutaCaptura)) {
+                Allure.attachment("Captura de " + resultado.getName(), "image/png", captura,
+                        AttachmentOptions.withFileExtension(".png"));
+            }
         } catch (IOException | WebDriverException errorCaptura) {
             Reporter.log("[ERROR DE CAPTURA] " + resultado.getName() + ": " + errorCaptura);
             logger.error("[ERROR DE CAPTURA] " + resultado.getName(), errorCaptura);

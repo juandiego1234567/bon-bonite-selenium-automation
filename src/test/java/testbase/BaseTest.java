@@ -1,15 +1,22 @@
 package testbase;
 
+import listeners.TestListener;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.openqa.selenium.Dimension;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 import utils.ConfigReades;
 
+@Listeners(TestListener.class)
 public class BaseTest {
 
     // Driver compartido con las clases hijas (protected).
@@ -24,25 +31,45 @@ public class BaseTest {
     protected Logger logger = LogManager.getLogger(this.getClass());
 
     // Se ejecuta ANTES de cada método Test.
-    // Abre el navegador configurado, lo maximiza y navega a la URL base.
+    // Abre el navegador configurado, aplica headless si esta activo y navega a la URL base.
     @BeforeMethod
     public void setup() {
         String navegador = ConfigReades.get("nombre.navegador");
+        boolean headless = Boolean.parseBoolean(ConfigReades.get("navegador.headless"));
 
-        logger.info("Abriendo el navegador '{}'.", navegador);
+        logger.info("Abriendo el navegador '{}', headless: {}.", navegador, headless);
 
         if (navegador.equalsIgnoreCase("chrome")) {
-            driver = new ChromeDriver();
+            ChromeOptions opciones = new ChromeOptions();
+            if (headless) {
+                opciones.addArguments("--headless=new");
+            }
+            driver = new ChromeDriver(opciones);
         } else if (navegador.equalsIgnoreCase("edge")) {
-            driver = new EdgeDriver();
+            EdgeOptions opciones = new EdgeOptions();
+            if (headless) {
+                opciones.addArguments("--headless=new");
+            }
+            driver = new EdgeDriver(opciones);
         } else if (navegador.equalsIgnoreCase("firefox")) {
-            driver = new FirefoxDriver();
+            FirefoxOptions opciones = new FirefoxOptions();
+            if (headless) {
+                opciones.addArguments("-headless");
+            }
+            driver = new FirefoxDriver(opciones);
         } else {
             logger.error("El navegador '{}' no es compatible. Revisa la propiedad 'nombre.navegador'.", navegador);
             throw new RuntimeException("Error: El navegador especificado no es compatible.");
         }
 
-        driver.manage().window().maximize();
+        if (headless) {
+            // En headless se define el tamaño para mantener el diseño de escritorio.
+            int ancho = Integer.parseInt(ConfigReades.get("navegador.ancho"));
+            int alto = Integer.parseInt(ConfigReades.get("navegador.alto"));
+            driver.manage().window().setSize(new Dimension(ancho, alto));
+        } else {
+            driver.manage().window().maximize();
+        }
         driver.get(ConfigReades.get("url.base"));
     }
 

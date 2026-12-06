@@ -1,5 +1,7 @@
 package pageobject;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -15,6 +17,9 @@ import java.time.Duration;
 // Clase base para todos las Page Objects.
 // Centraliza el driver, la espera explícita y las acciones comunes
 public class BasePage {
+
+    // Registra los mensajes de BasePage usando la configuración de Log4j.
+    private static final Logger logger = LogManager.getLogger(BasePage.class);
 
     // Driver compartido con las páginas hijas.
     protected final WebDriver driver;
@@ -51,7 +56,7 @@ public class BasePage {
             WebElement element = esperarElementoClickeable(locator);
             element.click();
         } catch (TimeoutException e) {
-            System.out.println("No apareció el banner de cookies, el test continúa");
+            logger.info("El banner de cookies no estuvo disponible para cerrar; la prueba continúa");
         }
     }
 

@@ -1,5 +1,6 @@
 package testcase;
 
+import io.qameta.allure.Allure;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
@@ -40,20 +41,26 @@ public class DatosPersonalesTest extends BaseTest {
         contrasenaActual = ConfigReades.get("password.registrada");
         contrasenaNueva = ConfigReades.get("password.actualizada");
 
-        homePage.cerrarCookie();
-        menuPage.irAMiCuenta();
-        loginPage.iniciarSesion(cedula, contrasenaActual);
+        Allure.step("Iniciar sesión con la contraseña actual", () -> {
+            homePage.cerrarCookie();
+            menuPage.irAMiCuenta();
+            loginPage.iniciarSesion(cedula, contrasenaActual);
+        });
 
-        miCuentaPage.irADatos();
-        datosPersonalesPage.cambiarContrasena(contrasenaActual, contrasenaNueva);
-        contrasenaCambiada = true;
+        Allure.step("Cambiar la contraseña", () -> {
+            miCuentaPage.irADatos();
+            datosPersonalesPage.cambiarContrasena(contrasenaActual, contrasenaNueva);
+            contrasenaCambiada = true;
+        });
 
-        // El cambio redirige al login; se comprueba el acceso con la contraseña nueva.
-        loginPage.iniciarSesion(cedula, contrasenaNueva);
-        Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
-                "No se llegó a la URL de pedidos con la contraseña nueva");
-        Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
-                "No se confirmó una sesión iniciada con la contraseña nueva");
+        // El cambio de contraseña redirige al login; se valida el acceso con la nueva.
+        Allure.step("Validar el acceso con la contraseña nueva", () -> {
+            loginPage.iniciarSesion(cedula, contrasenaNueva);
+            Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
+                    "No se llegó a la URL de pedidos con la contraseña nueva");
+            Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
+                    "No se confirmó una sesión iniciada con la contraseña nueva");
+        });
     }
 
     @AfterMethod(alwaysRun = true)
@@ -62,20 +69,22 @@ public class DatosPersonalesTest extends BaseTest {
             return;
         }
 
-        // Descarta la sesión anterior para restaurar desde un acceso nuevo.
-        driver.manage().deleteAllCookies();
-        driver.get(ConfigReades.get("url.base"));
-        homePage.cerrarCookie();
-        menuPage.irAMiCuenta();
-        loginPage.iniciarSesion(cedula, contrasenaNueva);
-        miCuentaPage.irADatos();
-        datosPersonalesPage.cambiarContrasena(contrasenaNueva, contrasenaActual);
+        Allure.step("Restaurar la contraseña original y comprobar el acceso", () -> {
+            // Descarta la sesión anterior para restaurar desde un acceso nuevo.
+            driver.manage().deleteAllCookies();
+            driver.get(ConfigReades.get("url.base"));
+            homePage.cerrarCookie();
+            menuPage.irAMiCuenta();
+            loginPage.iniciarSesion(cedula, contrasenaNueva);
+            miCuentaPage.irADatos();
+            datosPersonalesPage.cambiarContrasena(contrasenaNueva, contrasenaActual);
 
-        loginPage.iniciarSesion(cedula, contrasenaActual);
-        Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
-                "No se llegó a la URL de pedidos al restaurar la contraseña original");
-        Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
-                "No se confirmó el acceso con la contraseña original tras restaurarla");
-        contrasenaCambiada = false;
+            loginPage.iniciarSesion(cedula, contrasenaActual);
+            Assert.assertTrue(miCuentaPage.esperarUrl(ConfigReades.get("url.pedidos")),
+                    "No se llegó a la URL de pedidos al restaurar la contraseña original");
+            Assert.assertTrue(miCuentaPage.estaSesionIniciada(),
+                    "No se confirmó el acceso con la contraseña original tras restaurarla");
+            contrasenaCambiada = false;
+        });
     }
 }
