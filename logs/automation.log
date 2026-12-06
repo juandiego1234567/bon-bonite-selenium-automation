@@ -87,3 +87,39 @@ Session ID: 3425510ad265894947fa1f20c6fdf3b4
 19:53:00.763 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
 19:55:12.725 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
 19:55:47.151 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+16:38:52.352 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+16:39:24.304 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+16:39:44.725 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+16:40:24.457 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+16:57:00.656 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+16:57:42.161 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+16:59:12.233 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+16:59:53.980 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+17:02:41.545 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+17:03:23.306 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+17:08:48.110 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+17:09:37.895 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:32:54.262 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:33:40.087 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+19:35:17.239 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+19:35:59.536 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+20:01:26.565 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+20:01:57.404 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+20:03:31.321 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+20:04:31.987 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+20:05:33.900 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+20:08:04.228 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+20:20:22.654 [main] INFO  listeners.TestListener - [INICIO DE EJECUCION] Flujos E2E de Bon-Bonite
+20:20:22.727 [main] INFO  testcase.CompraProductoTest - Abriendo el navegador 'chrome'.
+20:22:00.289 [main] INFO  listeners.TestListener - [INICIO] comprarProductoHastaCheckoutExitosamente
+20:22:40.556 [main] INFO  listeners.TestListener - [APROBADA] comprarProductoHastaCheckoutExitosamente
+20:22:47.867 [main] INFO  testcase.CompraProductoTest - Cerrando el navegador.
+20:22:48.313 [main] INFO  testcase.DatosPersonalesTest - Abriendo el navegador 'chrome'.
+20:23:39.329 [main] INFO  listeners.TestListener - [INICIO] actualizarContrasenaExitosamente
+20:23:57.158 [main] INFO  listeners.TestListener - [APROBADA] actualizarContrasenaExitosamente
+20:24:18.116 [main] INFO  testcase.DatosPersonalesTest - Cerrando el navegador.
+20:24:18.432 [main] INFO  testcase.RegisterTest - Abriendo el navegador 'chrome'.
+20:24:27.864 [main] INFO  listeners.TestListener - [INICIO] registrarUsuarioExitosamente
+20:24:40.434 [main] INFO  listeners.TestListener - [APROBADA] registrarUsuarioExitosamente
+20:24:40.444 [main] INFO  testcase.RegisterTest - Cerrando el navegador.
+20:24:40.800 [main] INFO  listeners.TestListener - [FIN DE EJECUCION] Aprobadas: 3 | Fallidas: 0 | Omitidas: 0

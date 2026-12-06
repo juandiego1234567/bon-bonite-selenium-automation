@@ -1,6 +1,7 @@
 package testcase;
 
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.Test;
 import pageobject.CarritoPage;
 import pageobject.CheckoutPage;
@@ -22,6 +23,10 @@ public class CompraProductoTest extends BaseTest {
     private CarritoPage carritoPage;
     private CheckoutPage checkoutPage;
 
+    // Datos compartidos entre la prueba y la limpieza.
+    private String nombreProducto;
+    private String talla;
+
     @Test(groups = {"E2E"}, description = "Flujo de compra hasta el checkout, sin realizar el pedido")
     public void comprarProductoHastaCheckoutExitosamente() {
         homePage = new HomePage(driver);
@@ -34,18 +39,21 @@ public class CompraProductoTest extends BaseTest {
 
         String cedula = ConfigReades.get("cedula.registrada");
         String contrasenaActual = ConfigReades.get("password.registrada");
+        String identificadorProducto = ConfigReades.get("producto.identificador");
+        nombreProducto = ConfigReades.get("producto.nombre");
+        talla = ConfigReades.get("producto.talla");
 
         homePage.cerrarCookie();
         menuPage.irAMiCuenta();
         loginPage.iniciarSesion(cedula, contrasenaActual);
         menuPage.irACategoriaZapatos();
-        zapatosPage.seleccionarZapato("zapato-en-gamuza-tabaco");
-        productoPage.seleccionarTalla("36");
+        zapatosPage.seleccionarZapato(identificadorProducto);
+        productoPage.seleccionarTalla(talla);
         productoPage.agregarAlCarrito();
         menuPage.irAlCarrito();
 
         Assert.assertEquals(carritoPage.obtenerNombreProducto(),
-                "Zapato en gamuza tabaco - 36",
+                nombreProducto + " - " + talla,
                 "El producto o la talla del carrito no coinciden");
         Assert.assertEquals(carritoPage.obtenerCantidadProducto(), "1",
                 "El carrito debe contener una unidad del producto");
@@ -55,5 +63,23 @@ public class CompraProductoTest extends BaseTest {
 
         Assert.assertTrue(checkoutPage.estaFormularioVisible(),
                 "No se muestra el formulario de facturación del checkout");
+    }
+
+
+    // Se ejecuta incluso si falla la prueba, para evitar que queden productos en futuras ejecuciones.
+    // Retira el producto configurado y comprueba que el carrito quede vacío usando la misma sesión.
+    @AfterMethod(alwaysRun = true)
+    public void limpiarCarrito(){
+        if (driver == null || menuPage == null || carritoPage == null || nombreProducto == null || talla == null) {
+            logger.info("Se omite la limpieza: el navegador, las paginas o los datos del producto no se inicializaron.");
+            return;
+        }
+
+        String mensajeEsperado = ConfigReades.get("carrito.mensaje.vacio");
+
+        menuPage.irAlCarrito();
+        carritoPage.eliminarProducto(nombreProducto + " - " + talla);
+        Assert.assertEquals(carritoPage.obtenerMensajeCarritoVacio(), mensajeEsperado,
+                "El carrito no quedó vacío después de eliminar el producto");
     }
 }

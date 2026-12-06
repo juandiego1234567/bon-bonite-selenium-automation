@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
-<suite name="OpenCartAutomationTesting">
+<suite name="BonBoniteAutomation">
     <listeners>
         <listener class-name="listeners.TestListener"/>
     </listeners>
 
-    <test name="Pruebas funcionales">
+    <test name="Flujos E2E de Bon-Bonite">
         <classes>
             <class name="testcase.CompraProductoTest"/>
             <class name="testcase.DatosPersonalesTest"/>

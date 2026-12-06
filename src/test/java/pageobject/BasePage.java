@@ -1,6 +1,11 @@
 package pageobject;
 
-import org.openqa.selenium.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import utils.ConfigReades;
@@ -25,7 +30,7 @@ public class BasePage {
     }
 
     // Espera hasta que el elemento sea visible en pantalla y lo devuelve.
-    public WebElement esperarElementoVisible(By locator){
+    public WebElement esperarElementoVisible(By locator) {
         WebElement element = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(locator)
         );
@@ -33,7 +38,7 @@ public class BasePage {
     }
 
     // Espera hasta que el elemento esté visible y habilitado, y lo devuelve.
-    public WebElement esperarElementoClickeable(By locator){
+    public WebElement esperarElementoClickeable(By locator) {
         WebElement element = wait.until(
                 ExpectedConditions.elementToBeClickable(locator)
         );
@@ -41,24 +46,24 @@ public class BasePage {
     }
 
     // Cierra el banner de cookies solo si aparece.
-    public void cerrarCookiesSiAparece(By locator){
+    public void cerrarCookiesSiAparece(By locator) {
         try {
             WebElement element = esperarElementoClickeable(locator);
             element.click();
-        }catch (TimeoutException e){
+        } catch (TimeoutException e) {
             System.out.println("No apareció el banner de cookies, el test continúa");
         }
     }
 
     // Espera el elemento, borra el contenido previo del campo y escribe el texto indicado.
-    public void escribirTexto(By locator, String texto){
+    public void escribirTexto(By locator, String texto) {
         WebElement element = esperarElementoVisible(locator);
         element.clear();
         element.sendKeys(texto);
     }
 
     // Espera el elemento y le hace clic.
-    public void hacerClic(By locator){
+    public void hacerClic(By locator) {
         WebElement element = esperarElementoClickeable(locator);
         element.click();
     }
@@ -84,13 +89,13 @@ public class BasePage {
     }
 
     // Espera hasta que el elemento sea visible y devuelve su texto mostrado.
-    public String obtenerTextoVisible(By locator){
+    public String obtenerTextoVisible(By locator) {
         WebElement element = esperarElementoVisible(locator);
         return element.getText();
     }
 
     // Espera el elemento y desplaza la página con JavaScript para centrarlo verticalmente en la pantalla.
-    public void hacerScrollHastaElemento(By locator){
+    public void hacerScrollHastaElemento(By locator) {
         WebElement element = esperarElementoVisible(locator);
         JavascriptExecutor js = (JavascriptExecutor) driver;
         js.executeScript("arguments[0].scrollIntoView({block: 'center'});", element);

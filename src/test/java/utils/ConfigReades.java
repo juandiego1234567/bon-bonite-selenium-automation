@@ -2,6 +2,8 @@ package utils;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Properties;
 
 public class ConfigReades {
@@ -19,8 +21,8 @@ public class ConfigReades {
                 throw new RuntimeException("No se encontró config.properties en src/test/resources");
             }
 
-            // Carga las propiedades del archivo config.properties y las almacena en el objeto propiedades.
-            propiedades.load(is);
+            // Carga config.properties en el objeto propiedades usando UTF-8 para conservar las tildes.
+            propiedades.load(new InputStreamReader(is, StandardCharsets.UTF_8));
 
         }catch (IOException e){
             // Captura los errores que puedan ocurrir durante la lectura del archivo.
