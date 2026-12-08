@@ -11,10 +11,16 @@ import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.remote.RemoteWebDriver;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
+import org.testng.annotations.Optional;
+import org.testng.annotations.Parameters;
 import utils.ConfigReades;
+
+import java.net.MalformedURLException;
+import java.net.URI;
 
 @Listeners(TestListener.class)
 public class BaseTest {
@@ -31,32 +37,49 @@ public class BaseTest {
     protected Logger logger = LogManager.getLogger(this.getClass());
 
     // Se ejecuta ANTES de cada método Test.
-    // Abre el navegador configurado, aplica headless si esta activo y navega a la URL base.
+    // Abre el navegador local o en Grid, aplica headless y navega a la URL base.
     @BeforeMethod
-    public void setup() {
-        String navegador = ConfigReades.get("nombre.navegador");
+    @Parameters("navegador")
+    public void setup(@Optional("") String navegador) throws MalformedURLException {
+        // Cada bloque de la suite paralela elige su navegador; las otras ejecuciones usan la configuracion.
+        if (navegador.isEmpty()) {
+            navegador = ConfigReades.get("nombre.navegador");
+        }
         boolean headless = Boolean.parseBoolean(ConfigReades.get("navegador.headless"));
+        boolean remota = Boolean.parseBoolean(ConfigReades.get("ejecucion.remota"));
 
-        logger.info("Abriendo el navegador '{}', headless: {}.", navegador, headless);
+        logger.info("Abriendo el navegador '{}', headless: {}, remota: {}.", navegador, headless, remota);
 
         if (navegador.equalsIgnoreCase("chrome")) {
             ChromeOptions opciones = new ChromeOptions();
             if (headless) {
                 opciones.addArguments("--headless=new");
             }
-            driver = new ChromeDriver(opciones);
+            if (remota) {
+                driver = new RemoteWebDriver(URI.create(ConfigReades.get("grid.url")).toURL(), opciones);
+            } else {
+                driver = new ChromeDriver(opciones);
+            }
         } else if (navegador.equalsIgnoreCase("edge")) {
             EdgeOptions opciones = new EdgeOptions();
             if (headless) {
                 opciones.addArguments("--headless=new");
             }
-            driver = new EdgeDriver(opciones);
+            if (remota) {
+                driver = new RemoteWebDriver(URI.create(ConfigReades.get("grid.url")).toURL(), opciones);
+            } else {
+                driver = new EdgeDriver(opciones);
+            }
         } else if (navegador.equalsIgnoreCase("firefox")) {
             FirefoxOptions opciones = new FirefoxOptions();
             if (headless) {
                 opciones.addArguments("-headless");
             }
-            driver = new FirefoxDriver(opciones);
+            if (remota) {
+                driver = new RemoteWebDriver(URI.create(ConfigReades.get("grid.url")).toURL(), opciones);
+            } else {
+                driver = new FirefoxDriver(opciones);
+            }
         } else {
             logger.error("El navegador '{}' no es compatible. Revisa la propiedad 'nombre.navegador'.", navegador);
             throw new RuntimeException("Error: El navegador especificado no es compatible.");
