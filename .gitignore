@@ -4,6 +4,9 @@ target/
 !**/src/test/**/target/
 .kotlin
 
+# Configuracion local con credenciales
+/src/test/resources/config.properties
+
 # Archivos generados por las pruebas
 /logs/
 /screenshots/
